@@ -1,790 +1,766 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CubTimer</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Image Transform Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0a0c;
-    --surface: #111115;
-    --surface2: #18181f;
-    --border: #2a2a35;
-    --accent: #e8ff47;
-    --accent2: #47ffe8;
-    --text: #f0f0f0;
-    --muted: #666677;
-    --danger: #ff4747;
-    --good: #47ff8a;
-    --radius: 0px;
-  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-    user-select: none;
-    transition: background 0.3s, color 0.3s;
-  }
-
-  /* ── COOKIE BANNER ── */
-  #cookie-banner {
-    position: fixed; inset: 0; z-index: 1000;
-    background: rgba(0,0,0,0.85);
-    backdrop-filter: blur(12px);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .cookie-box {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    padding: 48px; max-width: 480px; width: 90%;
-    position: relative; border-radius: var(--radius);
-  }
-  .cookie-box::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    border-radius: var(--radius) var(--radius) 0 0;
-  }
-  .cookie-icon { font-size: 48px; margin-bottom: 16px; display: block; }
-  .cookie-box h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 2px; color: var(--accent); margin-bottom: 12px; }
-  .cookie-box p { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 28px; font-family: 'DM Mono', monospace; }
-  .cookie-buttons { display: flex; gap: 12px; }
-
-  .btn {
-    flex: 1; padding: 14px 24px;
-    border: 1px solid var(--border); background: transparent;
-    color: var(--text); font-family: 'Syne', sans-serif; font-weight: 600;
-    font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
-    cursor: pointer; transition: all 0.2s; border-radius: var(--radius);
-  }
-  .btn-primary { background: var(--accent); color: #000; border-color: var(--accent); }
-  .btn:hover { opacity: 0.8; transform: translateY(-1px); }
-
-  /* ── LAYOUT ── */
-  #app { display: none; flex-direction: column; height: 100vh; }
-
-  header {
-    display: flex; align-items: center; gap: 14px;
-    padding: 13px 20px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface); flex-shrink: 0;
-  }
-  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 4px; color: var(--accent); flex-shrink: 0; }
-  .logo span { color: var(--muted); }
-
-  .cube-selector {
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px;
-    padding: 8px 34px 8px 12px; cursor: pointer; outline: none;
-    transition: border-color 0.2s; -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666677' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 10px center;
-    border-radius: var(--radius); flex-shrink: 0;
-  }
-  .cube-selector:focus { border-color: var(--accent); }
-
-  .scramble-area { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .scramble-text {
-  font-family: 'DM Mono', monospace; font-size: 12px;
-  color: var(--accent2); letter-spacing: 0.5px;
-  flex: 1; overflow-x: auto; white-space: nowrap;
-  cursor: grab; scrollbar-width: none;
+:root {
+–bg: #0e0e10;
+–surface: #18181c;
+–surface2: #222228;
+–border: #2e2e38;
+–accent: #e8ff47;
+–accent2: #ff5c5c;
+–text: #f0f0f0;
+–muted: #888;
+–radius: 6px;
 }
-.scramble-text::-webkit-scrollbar { display: none; }
-.scramble-text:active { cursor: grabbing; }
 
-  .nav-btn {
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--muted); padding: 7px 11px;
-    font-family: 'DM Mono', monospace; font-size: 11px;
-    letter-spacing: 1px; text-transform: uppercase;
-    cursor: pointer; flex-shrink: 0; transition: all 0.15s;
-    border-radius: var(--radius);
-  }
-  .nav-btn:hover { color: var(--accent); border-color: var(--accent); }
+body {
+font-family: ‘Space Mono’, monospace;
+background: var(–bg);
+color: var(–text);
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+overflow-x: hidden;
+}
 
-  .theme-btn {
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--muted); padding: 7px 12px;
-    font-family: 'DM Mono', monospace; font-size: 11px;
-    letter-spacing: 1px; text-transform: uppercase;
-    cursor: pointer; flex-shrink: 0; transition: all 0.15s;
-    border-radius: var(--radius); display: flex; align-items: center; gap: 6px;
-  }
-  .theme-btn:hover { color: var(--accent); border-color: var(--accent); }
-  .theme-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+/* Noise texture overlay */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 200 200’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.85’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’ opacity=‘0.04’/%3E%3C/svg%3E”);
+pointer-events: none;
+z-index: 999;
+opacity: 0.4;
+}
 
-  /* ── MAIN ── */
-  .main { display: flex; flex: 1; overflow: hidden; }
+header {
+padding: 20px 32px;
+border-bottom: 1px solid var(–border);
+display: flex;
+align-items: center;
+gap: 16px;
+background: var(–surface);
+}
 
-  .scoreboard {
-    width: 240px; flex-shrink: 0;
-    background: var(--surface); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column; overflow: hidden;
-  }
-  .scoreboard-header { padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-  .scoreboard-header h3 { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 2px; color: var(--muted); }
-  .reset-btn {
-    background: transparent; border: 1px solid var(--danger);
-    color: var(--danger); font-family: 'DM Mono', monospace;
-    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
-    padding: 4px 8px; cursor: pointer; transition: all 0.15s; border-radius: var(--radius);
-  }
-  .reset-btn:hover { background: var(--danger); color: #000; }
+header .logo {
+font-family: ‘Syne’, sans-serif;
+font-weight: 800;
+font-size: 1.3rem;
+letter-spacing: -0.02em;
+color: var(–accent);
+}
 
-  .stats-bar { padding: 11px 18px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-  .stat { display: flex; flex-direction: column; gap: 2px; }
-  .stat-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
-  .stat-value { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--accent); font-weight: 500; }
+header .logo span {
+color: var(–text);
+}
 
-  .times-list { flex: 1; overflow-y: auto; padding: 5px 0; }
-  .times-list::-webkit-scrollbar { width: 3px; }
-  .times-list::-webkit-scrollbar-thumb { background: var(--border); }
+header .tag {
+font-size: 0.65rem;
+background: var(–border);
+padding: 3px 8px;
+border-radius: 2px;
+color: var(–muted);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
 
-  .time-entry {
-    display: flex; align-items: center;
-    padding: 7px 18px; gap: 10px;
-    border-left: 2px solid transparent; transition: background 0.1s;
-  }
-  .time-entry:hover { background: var(--surface2); }
-  .time-entry.best { border-left-color: var(--accent); }
-  .time-entry.worst { border-left-color: var(--danger); }
-  .time-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); width: 20px; flex-shrink: 0; }
-  .time-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text); flex: 1; font-weight: 500; }
-  .time-entry.best .time-val { color: var(--accent); }
-  .time-delete { background: none; border: none; color: var(--muted); font-size: 11px; cursor: pointer; opacity: 0; transition: opacity 0.15s; padding: 2px 4px; }
-  .time-entry:hover .time-delete { opacity: 1; }
-  .time-delete:hover { color: var(--danger); }
+.workspace {
+flex: 1;
+display: grid;
+grid-template-columns: 1fr 300px;
+min-height: 0;
+}
 
-  .empty-state { padding: 28px 18px; text-align: center; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.9; }
+/* Canvas area */
+.canvas-area {
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 32px;
+position: relative;
+background:
+linear-gradient(var(–border) 1px, transparent 1px),
+linear-gradient(90deg, var(–border) 1px, transparent 1px);
+background-size: 40px 40px;
+background-color: var(–bg);
+overflow: hidden;
+}
 
-  .timer-area {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-  }
-  .timer-area::before {
-    content: ''; position: absolute; width: 600px; height: 600px; border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 4%, transparent) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .timer-hint { position: absolute; bottom: 28px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
-  .timer-display { font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 14vw, 160px); letter-spacing: 4px; line-height: 1; color: var(--text); transition: color 0.15s; text-align: center; }
-  .timer-display.holding { color: var(--accent); }
-  .timer-display.ready { color: var(--good); }
-  .timer-display.running { color: var(--text); }
-  .timer-display.stopped { color: var(--accent2); }
-  .timer-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 10px; height: 16px; }
+.drop-zone {
+width: 100%;
+height: 100%;
+min-height: 400px;
+border: 2px dashed var(–border);
+border-radius: var(–radius);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 12px;
+cursor: pointer;
+transition: border-color 0.2s, background 0.2s;
+position: relative;
+overflow: hidden;
+}
 
-  /* ── THEME PANEL ── */
-  .theme-overlay {
-    position: fixed; inset: 0; z-index: 500;
-    background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
-    opacity: 0; pointer-events: none; transition: opacity 0.25s;
-  }
-  .theme-overlay.open { opacity: 1; pointer-events: all; }
+.drop-zone:hover, .drop-zone.drag-over {
+border-color: var(–accent);
+background: rgba(232, 255, 71, 0.03);
+}
 
-  .theme-panel {
-    position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 501;
-    background: var(--surface); border-left: 1px solid var(--border);
-    display: flex; flex-direction: column;
-    transform: translateX(100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .theme-panel.open { transform: translateX(0); }
+.drop-zone.has-image {
+border-style: solid;
+border-color: var(–border);
+background: transparent;
+}
 
-  .theme-panel-header {
-    padding: 18px 22px 14px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-  }
-  .theme-panel-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--accent); }
-  .close-btn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; transition: color 0.15s; padding: 4px; line-height: 1; }
-  .close-btn:hover { color: var(--text); }
+.drop-icon {
+font-size: 2.5rem;
+opacity: 0.3;
+line-height: 1;
+}
 
-  .theme-panel-body { flex: 1; overflow-y: auto; padding: 18px 22px; }
-  .theme-panel-body::-webkit-scrollbar { width: 3px; }
-  .theme-panel-body::-webkit-scrollbar-thumb { background: var(--border); }
+.drop-text {
+font-size: 0.75rem;
+color: var(–muted);
+letter-spacing: 0.05em;
+text-align: center;
+line-height: 1.6;
+}
 
-  .section-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.drop-text strong {
+color: var(–accent);
+display: block;
+font-size: 0.9rem;
+margin-bottom: 4px;
+}
 
-  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 24px; }
-  .preset-card {
-    border: 1px solid var(--border); padding: 12px 10px;
-    cursor: pointer; transition: all 0.2s; border-radius: var(--radius);
-    position: relative; overflow: hidden;
-  }
-  .preset-card:hover { transform: translateY(-1px); }
-  .preset-card.active::after { content: '✓'; position: absolute; top: 6px; right: 8px; font-size: 10px; font-family: 'DM Mono', monospace; }
-  .preset-swatches { display: flex; gap: 4px; margin-bottom: 7px; }
-  .swatch { width: 11px; height: 11px; border-radius: 50%; }
-  .preset-name { font-family: 'DM Mono', monospace; font-size: 11px; }
+#image-input { display: none; }
 
-  .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+.image-frame {
+display: none;
+align-items: center;
+justify-content: center;
+width: 100%;
+height: 100%;
+}
 
-  .color-rows { display: flex; flex-direction: column; gap: 11px; margin-bottom: 22px; }
-  .color-row { display: flex; align-items: center; }
-  .color-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); flex: 1; }
-  .color-inputs { display: flex; align-items: center; gap: 7px; }
-  .color-picker {
-    width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 4px;
-    background: none; cursor: pointer; padding: 2px; -webkit-appearance: none;
-  }
-  .color-picker::-webkit-color-swatch-wrapper { padding: 0; }
-  .color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
-  .color-hex {
-    width: 74px; background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text); font-family: 'DM Mono', monospace; font-size: 11px;
-    padding: 6px 7px; outline: none; border-radius: var(--radius); letter-spacing: 1px;
-  }
-  .color-hex:focus { border-color: var(--accent); }
+.image-frame.visible { display: flex; }
 
-  .radius-section { margin-bottom: 4px; }
-  .radius-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-  .radius-slider {
-    flex: 1; -webkit-appearance: none; appearance: none;
-    height: 3px; background: var(--border); outline: none; border-radius: 2px;
-  }
-  .radius-slider::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 15px; height: 15px;
-    border-radius: 50%; background: var(--accent); cursor: pointer;
-  }
-  .radius-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); width: 28px; text-align: right; }
+.image-wrapper {
+position: relative;
+transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+transform-origin: center center;
+max-width: 100%;
+max-height: 100%;
+overflow: hidden;
+}
 
-  .panel-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 9px; flex-shrink: 0; }
-  .panel-footer .btn { font-size: 11px; padding: 10px 14px; }
+.image-wrapper img {
+display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
 
-  .notif {
-    position: fixed; bottom: 22px; right: 22px;
-    background: var(--surface2); border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    padding: 10px 16px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text);
-    transform: translateY(80px); opacity: 0;
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    z-index: 600; pointer-events: none; border-radius: var(--radius);
-  }
-  .notif.show { transform: translateY(0); opacity: 1; }
+/* Controls sidebar */
+.sidebar {
+background: var(–surface);
+border-left: 1px solid var(–border);
+display: flex;
+flex-direction: column;
+overflow-y: auto;
+}
 
-  /* ── MOBILE SCOREBOARD TOGGLE ── */
-  .scores-toggle {
-    display: none;
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--muted); padding: 7px 10px;
-    font-family: 'DM Mono', monospace; font-size: 11px;
-    letter-spacing: 1px; text-transform: uppercase;
-    cursor: pointer; flex-shrink: 0; transition: all 0.15s;
-    border-radius: var(--radius); align-items: center; gap: 5px;
-  }
-  .scores-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.sidebar-section {
+padding: 20px;
+border-bottom: 1px solid var(–border);
+}
 
-  .scoreboard-overlay {
-    display: none; position: fixed; inset: 0; z-index: 400;
-    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
-    opacity: 0; pointer-events: none; transition: opacity 0.25s;
-  }
-  .scoreboard-overlay.open { opacity: 1; pointer-events: all; }
+.section-label {
+font-size: 0.6rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 16px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
 
-  /* ── RESPONSIVE ── */
-  @media (max-width: 640px) {
-    header { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
-    .logo { font-size: 22px; }
-    .cube-selector { font-size: 12px; padding: 7px 28px 7px 10px; }
-    .theme-btn { padding: 7px 10px; }
-    .theme-btn .theme-label { display: none; }
-    .scores-toggle { display: flex; }
+.section-label::after {
+content: ‘’;
+flex: 1;
+height: 1px;
+background: var(–border);
+}
 
-    .scramble-area { order: 10; width: 100%; flex-basis: 100%; }
-    .scramble-text { font-size: 11px; }
-    .nav-btn { padding: 6px 10px; font-size: 10px; }
+/* Upload button */
+.btn {
+width: 100%;
+padding: 10px 16px;
+border: 1px solid var(–border);
+background: var(–surface2);
+color: var(–text);
+font-family: ‘Space Mono’, monospace;
+font-size: 0.75rem;
+letter-spacing: 0.05em;
+cursor: pointer;
+border-radius: var(–radius);
+transition: all 0.15s;
+text-align: center;
+}
 
-    .scoreboard {
-      position: fixed; top: 0; left: 0; bottom: 0;
-      z-index: 401; width: 280px;
-      transform: translateX(-100%);
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .scoreboard.open { transform: translateX(0); }
-    .scoreboard-overlay { display: block; }
+.btn:hover {
+border-color: var(–accent);
+color: var(–accent);
+}
 
-    .timer-display { font-size: clamp(60px, 18vw, 100px); letter-spacing: 2px; }
-    .timer-hint { font-size: 10px; letter-spacing: 1px; bottom: 20px; text-align: center; padding: 0 16px; }
-    .theme-panel { width: 100%; }
-    .time-delete { opacity: 0.5; }
-  }
+.btn.accent {
+background: var(–accent);
+color: #0e0e10;
+border-color: var(–accent);
+font-weight: 700;
+}
 
-  @media (max-width: 400px) {
-    .logo { font-size: 18px; letter-spacing: 2px; }
-    .cube-selector { font-size: 11px; }
-  }
+.btn.accent:hover {
+background: #d4e840;
+}
+
+.btn.danger {
+border-color: #ff5c5c33;
+color: var(–accent2);
+}
+
+.btn.danger:hover {
+border-color: var(–accent2);
+background: rgba(255, 92, 92, 0.1);
+}
+
+/* Rotation control */
+.rotation-display {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 12px;
+}
+
+.rotation-value {
+font-family: ‘Syne’, sans-serif;
+font-size: 2rem;
+font-weight: 800;
+color: var(–accent);
+letter-spacing: -0.03em;
+line-height: 1;
+}
+
+.rotation-unit {
+font-size: 0.7rem;
+color: var(–muted);
+align-self: flex-end;
+padding-bottom: 6px;
+}
+
+.rotation-dial {
+width: 100%;
+-webkit-appearance: none;
+appearance: none;
+height: 4px;
+background: var(–border);
+border-radius: 2px;
+outline: none;
+cursor: pointer;
+margin-bottom: 12px;
+}
+
+.rotation-dial::-webkit-slider-thumb {
+-webkit-appearance: none;
+width: 16px;
+height: 16px;
+background: var(–accent);
+border-radius: 50%;
+cursor: pointer;
+transition: transform 0.1s;
+}
+
+.rotation-dial::-webkit-slider-thumb:hover {
+transform: scale(1.3);
+}
+
+.rotation-btns {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr 1fr;
+gap: 6px;
+}
+
+.rot-btn {
+padding: 8px;
+background: var(–surface2);
+border: 1px solid var(–border);
+color: var(–text);
+font-family: ‘Space Mono’, monospace;
+font-size: 0.65rem;
+cursor: pointer;
+border-radius: var(–radius);
+transition: all 0.15s;
+text-align: center;
+}
+
+.rot-btn:hover {
+border-color: var(–accent);
+color: var(–accent);
+}
+
+/* Aspect ratio grid */
+.ratio-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 6px;
+}
+
+.ratio-btn {
+padding: 10px 8px;
+background: var(–surface2);
+border: 1px solid var(–border);
+color: var(–muted);
+font-family: ‘Space Mono’, monospace;
+font-size: 0.65rem;
+cursor: pointer;
+border-radius: var(–radius);
+transition: all 0.15s;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 5px;
+}
+
+.ratio-btn:hover {
+border-color: var(–accent);
+color: var(–text);
+}
+
+.ratio-btn.active {
+border-color: var(–accent);
+background: rgba(232, 255, 71, 0.08);
+color: var(–accent);
+}
+
+.ratio-preview {
+background: var(–muted);
+opacity: 0.4;
+border-radius: 1px;
+}
+
+.ratio-label {
+letter-spacing: 0.05em;
+}
+
+/* Flip buttons */
+.flip-btns {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 6px;
+}
+
+/* Info bar */
+.info-bar {
+padding: 10px 20px;
+background: var(–surface2);
+border-bottom: 1px solid var(–border);
+display: flex;
+gap: 16px;
+font-size: 0.65rem;
+color: var(–muted);
+}
+
+.info-item strong {
+color: var(–accent);
+font-weight: 400;
+}
+
+/* Download area */
+.sidebar-footer {
+padding: 20px;
+margin-top: auto;
+}
+
+.flip-x { transform: scaleX(-1); display: inline-block; }
+.flip-y { transform: scaleY(-1); display: inline-block; }
+
+/* Animate in */
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(16px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.sidebar-section {
+animation: fadeUp 0.4s ease both;
+}
+
+.sidebar-section:nth-child(1) { animation-delay: 0.05s; }
+.sidebar-section:nth-child(2) { animation-delay: 0.1s; }
+.sidebar-section:nth-child(3) { animation-delay: 0.15s; }
+.sidebar-section:nth-child(4) { animation-delay: 0.2s; }
 </style>
+
 </head>
 <body>
 
-<div id="cookie-banner">
-  <div class="cookie-box">
-    <span class="cookie-icon">🍪</span>
-    <h2>Cookie Check</h2>
-    <p>We use localStorage to save your solve times and theme preferences. Your data stays on this device — no tracking, no servers.</p>
-    <div class="cookie-buttons">
-      <button class="btn" onclick="declineCookies()">Decline</button>
-      <button class="btn btn-primary" onclick="acceptCookies()">Accept & Start</button>
+<header>
+  <div class="logo">TRANSFORM<span>.</span></div>
+  <div class="tag">Image Studio</div>
+</header>
+
+<div class="info-bar" id="info-bar">
+  <span class="info-item">FILE <strong id="info-name">—</strong></span>
+  <span class="info-item">SIZE <strong id="info-size">—</strong></span>
+  <span class="info-item">DIMENSIONS <strong id="info-dims">—</strong></span>
+  <span class="info-item">ROTATION <strong id="info-rot">0°</strong></span>
+</div>
+
+<div class="workspace">
+
+  <!-- Canvas -->
+
+  <div class="canvas-area" id="canvas-area">
+    <div class="drop-zone" id="drop-zone">
+      <div class="drop-icon">⬚</div>
+      <div class="drop-text">
+        <strong>Drop image here</strong>
+        or click to browse<br>PNG · JPG · GIF · WEBP · SVG
+      </div>
+      <div class="image-frame" id="image-frame">
+        <div class="image-wrapper" id="image-wrapper">
+          <img id="preview-img" src="" alt="Preview">
+        </div>
+      </div>
     </div>
+    <input type="file" id="image-input" accept="image/*">
+  </div>
+
+  <!-- Sidebar -->
+
+  <div class="sidebar">
+
+```
+<div class="sidebar-section">
+  <div class="section-label">Image</div>
+  <button class="btn accent" onclick="document.getElementById('image-input').click()">↑ Upload Image</button>
+</div>
+
+<div class="sidebar-section">
+  <div class="section-label">Rotation</div>
+  <div class="rotation-display">
+    <div class="rotation-value" id="rot-display">0</div>
+    <div class="rotation-unit">degrees</div>
+  </div>
+  <input type="range" class="rotation-dial" id="rotation-slider" min="-180" max="180" value="0" step="1">
+  <div class="rotation-btns">
+    <button class="rot-btn" onclick="setRotation(0)">0°</button>
+    <button class="rot-btn" onclick="addRotation(-90)">↺ 90°</button>
+    <button class="rot-btn" onclick="addRotation(90)">↻ 90°</button>
+    <button class="rot-btn" onclick="addRotation(180)">180°</button>
   </div>
 </div>
 
-<div id="app">
-  <header>
-    <div class="logo">CUB<span>TIMER</span></div>
-    <select class="cube-selector" id="cube-select" onchange="onCubeChange()">
-      <option value="2x2">2×2</option>
-      <option value="3x3" selected>3×3</option>
-      <option value="4x4">4×4</option>
-      <option value="5x5">5×5</option>
-      <option value="6x6">6×6</option>
-      <option value="7x7">7×7</option>
-      <option value="OH">3×3 One-Handed</option>
-      <option value="pyraminx">Pyraminx</option>
-      <option value="megaminx">Megaminx</option>
-      <option value="skewb">Skewb</option>
-    </select>
-    <div class="scramble-area">
-      <div class="scramble-text" id="scramble-text">Generating scramble...</div>
-      <button class="nav-btn" onclick="prevScramble()">← Prev</button>
-      <button class="nav-btn" onclick="nextScramble()">Next →</button>
-    </div>
-    <button class="scores-toggle" onclick="openScoreboard()">
-      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="1" y="8" width="3" height="7" rx="1" fill="currentColor"/>
-        <rect x="6" y="5" width="3" height="10" rx="1" fill="currentColor"/>
-        <rect x="11" y="1" width="3" height="14" rx="1" fill="currentColor"/>
-      </svg>
-      Times
+<div class="sidebar-section">
+  <div class="section-label">Flip</div>
+  <div class="flip-btns">
+    <button class="rot-btn" id="flip-h-btn" onclick="toggleFlipH()">⇔ Horizontal</button>
+    <button class="rot-btn" id="flip-v-btn" onclick="toggleFlipV()">⇕ Vertical</button>
+  </div>
+</div>
+
+<div class="sidebar-section">
+  <div class="section-label">Aspect Ratio</div>
+  <div class="ratio-grid" id="ratio-grid">
+    <button class="ratio-btn active" data-ratio="free" onclick="setRatio(this, 'free')">
+      <div class="ratio-preview" style="width:28px;height:22px;opacity:0.6;border:1.5px solid #888;background:transparent;"></div>
+      <span class="ratio-label">Free</span>
     </button>
-    <button class="theme-btn" onclick="openThemePanel()">
-      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4"/>
-        <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>
-      <span class="theme-label">Theme</span>
+    <button class="ratio-btn" data-ratio="1:1" onclick="setRatio(this, '1:1')">
+      <div class="ratio-preview" style="width:22px;height:22px;"></div>
+      <span class="ratio-label">1:1</span>
     </button>
-  </header>
-
-  <div class="main">
-    <div class="scoreboard" id="scoreboard">
-      <div class="scoreboard-header">
-        <h3>Times</h3>
-        <button class="reset-btn" onclick="resetData()">Reset</button>
-      </div>
-      <div class="stats-bar">
-        <div class="stat"><span class="stat-label">Best</span><span class="stat-value" id="stat-best">—</span></div>
-        <div class="stat"><span class="stat-label">Avg</span><span class="stat-value" id="stat-avg">—</span></div>
-        <div class="stat"><span class="stat-label">Ao5</span><span class="stat-value" id="stat-ao5">—</span></div>
-        <div class="stat"><span class="stat-label">Count</span><span class="stat-value" id="stat-count">0</span></div>
-      </div>
-      <div class="times-list" id="times-list"></div>
-    </div>
-
-    <div class="timer-area" id="timer-area">
-      <div class="timer-display" id="timer-display">0.000</div>
-      <div class="timer-sub" id="timer-sub"></div>
-      <div class="timer-hint">HOLD SPACE OR HOLD SCREEN TO START</div>
-    </div>
+    <button class="ratio-btn" data-ratio="4:3" onclick="setRatio(this, '4:3')">
+      <div class="ratio-preview" style="width:28px;height:21px;"></div>
+      <span class="ratio-label">4:3</span>
+    </button>
+    <button class="ratio-btn" data-ratio="3:4" onclick="setRatio(this, '3:4')">
+      <div class="ratio-preview" style="width:21px;height:28px;"></div>
+      <span class="ratio-label">3:4</span>
+    </button>
+    <button class="ratio-btn" data-ratio="16:9" onclick="setRatio(this, '16:9')">
+      <div class="ratio-preview" style="width:32px;height:18px;"></div>
+      <span class="ratio-label">16:9</span>
+    </button>
+    <button class="ratio-btn" data-ratio="9:16" onclick="setRatio(this, '9:16')">
+      <div class="ratio-preview" style="width:18px;height:32px;"></div>
+      <span class="ratio-label">9:16</span>
+    </button>
+    <button class="ratio-btn" data-ratio="3:2" onclick="setRatio(this, '3:2')">
+      <div class="ratio-preview" style="width:30px;height:20px;"></div>
+      <span class="ratio-label">3:2</span>
+    </button>
+    <button class="ratio-btn" data-ratio="2:3" onclick="setRatio(this, '2:3')">
+      <div class="ratio-preview" style="width:20px;height:30px;"></div>
+      <span class="ratio-label">2:3</span>
+    </button>
+    <button class="ratio-btn" data-ratio="21:9" onclick="setRatio(this, '21:9')">
+      <div class="ratio-preview" style="width:36px;height:14px;"></div>
+      <span class="ratio-label">21:9</span>
+    </button>
+    <button class="ratio-btn" data-ratio="5:4" onclick="setRatio(this, '5:4')">
+      <div class="ratio-preview" style="width:25px;height:20px;"></div>
+      <span class="ratio-label">5:4</span>
+    </button>
   </div>
 </div>
 
-<!-- THEME PANEL -->
-<div class="scoreboard-overlay" id="scoreboard-overlay" onclick="closeScoreboard()"></div>
-<div class="theme-overlay" id="theme-overlay" onclick="closeThemePanel()"></div>
-<div class="theme-panel" id="theme-panel">
-  <div class="theme-panel-header">
-    <h2>Themes</h2>
-    <button class="close-btn" onclick="closeThemePanel()">✕</button>
-  </div>
-  <div class="theme-panel-body">
-    <div class="section-label">Presets</div>
-    <div class="preset-grid" id="preset-grid"></div>
+<div class="sidebar-footer">
+  <button class="btn accent" onclick="downloadImage()" style="margin-bottom:8px;">↓ Download PNG</button>
+  <button class="btn danger" onclick="resetAll()">✕ Clear / Reset</button>
+</div>
+```
 
-    <hr class="divider">
-    <div class="section-label">Custom Colors</div>
-    <div class="color-rows">
-      <div class="color-row"><span class="color-label">Background</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-bg" oninput="onPickerChange('--bg','bg',this.value)"><input type="text" class="color-hex" id="hex-bg" maxlength="7" oninput="onHexChange('--bg','bg','pick-bg',this.value)" placeholder="#000000"></div></div>
-      <div class="color-row"><span class="color-label">Surface</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-surface" oninput="onPickerChange('--surface','surface',this.value)"><input type="text" class="color-hex" id="hex-surface" maxlength="7" oninput="onHexChange('--surface','surface','pick-surface',this.value)" placeholder="#000000"></div></div>
-      <div class="color-row"><span class="color-label">Surface Alt</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-surface2" oninput="onPickerChange('--surface2','surface2',this.value)"><input type="text" class="color-hex" id="hex-surface2" maxlength="7" oninput="onHexChange('--surface2','surface2','pick-surface2',this.value)" placeholder="#000000"></div></div>
-      <div class="color-row"><span class="color-label">Border</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-border" oninput="onPickerChange('--border','border',this.value)"><input type="text" class="color-hex" id="hex-border" maxlength="7" oninput="onHexChange('--border','border','pick-border',this.value)" placeholder="#000000"></div></div>
-      <div class="color-row"><span class="color-label">Accent</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-accent" oninput="onPickerChange('--accent','accent',this.value)"><input type="text" class="color-hex" id="hex-accent" maxlength="7" oninput="onHexChange('--accent','accent','pick-accent',this.value)" placeholder="#000000"></div></div>
-      <div class="color-row"><span class="color-label">Accent 2</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-accent2" oninput="onPickerChange('--accent2','accent2',this.value)"><input type="text" class="color-hex" id="hex-accent2" maxlength="7" oninput="onHexChange('--accent2','accent2','pick-accent2',this.value)" placeholder="#000000"></div></div>
-      <div class="color-row"><span class="color-label">Text</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-text" oninput="onPickerChange('--text','text',this.value)"><input type="text" class="color-hex" id="hex-text" maxlength="7" oninput="onHexChange('--text','text','pick-text',this.value)" placeholder="#000000"></div></div>
-      <div class="color-row"><span class="color-label">Muted</span><div class="color-inputs"><input type="color" class="color-picker" id="pick-muted" oninput="onPickerChange('--muted','muted',this.value)"><input type="text" class="color-hex" id="hex-muted" maxlength="7" oninput="onHexChange('--muted','muted','pick-muted',this.value)" placeholder="#000000"></div></div>
-    </div>
-
-    <hr class="divider">
-    <div class="radius-section">
-      <div class="section-label">Border Radius</div>
-      <div class="radius-row">
-        <input type="range" class="radius-slider" id="radius-slider" min="0" max="16" value="0" oninput="onRadiusChange(this.value)">
-        <span class="radius-val" id="radius-val">0px</span>
-      </div>
-    </div>
-  </div>
-  <div class="panel-footer">
-    <button class="btn" onclick="resetTheme()">Reset</button>
-    <button class="btn btn-primary" onclick="saveTheme()">Save Theme</button>
   </div>
 </div>
-
-<div class="notif" id="notif"></div>
 
 <script>
-// ── PRESETS ───────────────────────────────────────────────────────
-const PRESETS = [
-  { name:'Volt',    vars:{'--bg':'#0a0a0c','--surface':'#111115','--surface2':'#18181f','--border':'#2a2a35','--accent':'#e8ff47','--accent2':'#47ffe8','--text':'#f0f0f0','--muted':'#666677','--danger':'#ff4747','--good':'#47ff8a','--radius':'0px'} },
-  { name:'Midnight',vars:{'--bg':'#08090f','--surface':'#0e0f1a','--surface2':'#13152a','--border':'#1e2040','--accent':'#7c6cfc','--accent2':'#fc6c9b','--text':'#e8e8f0','--muted':'#555577','--danger':'#fc4f4f','--good':'#4ffc8a','--radius':'6px'} },
-  { name:'Forest',  vars:{'--bg':'#080f09','--surface':'#0d1a0e','--surface2':'#112114','--border':'#1a3020','--accent':'#5dfc7a','--accent2':'#fcdc5d','--text':'#e0f0e2','--muted':'#4a6650','--danger':'#fc5d5d','--good':'#5dfc7a','--radius':'4px'} },
-  { name:'Ember',   vars:{'--bg':'#100906','--surface':'#1a110c','--surface2':'#221610','--border':'#3a2218','--accent':'#ff6b2b','--accent2':'#ffc42b','--text':'#f5e8df','--muted':'#7a5545','--danger':'#ff3b3b','--good':'#5bfc80','--radius':'2px'} },
-  { name:'Arctic',  vars:{'--bg':'#f0f4f8','--surface':'#ffffff','--surface2':'#e8edf5','--border':'#d0d8e8','--accent':'#2563eb','--accent2':'#0ea5e9','--text':'#1a2540','--muted':'#8899bb','--danger':'#ef4444','--good':'#22c55e','--radius':'8px'} },
-  { name:'Sakura',  vars:{'--bg':'#1a0d12','--surface':'#24111a','--surface2':'#2e1622','--border':'#4a2038','--accent':'#ff7eb9','--accent2':'#ffc8e8','--text':'#ffe8f0','--muted':'#996680','--danger':'#ff4444','--good':'#7affc8','--radius':'12px'} },
-  { name:'Slate',   vars:{'--bg':'#111418','--surface':'#181d24','--surface2':'#1e252f','--border':'#2d3748','--accent':'#63b3ed','--accent2':'#76e4f7','--text':'#e2e8f0','--muted':'#4a5568','--danger':'#fc8181','--good':'#68d391','--radius':'4px'} },
-  { name:'Bone',    vars:{'--bg':'#f5f0e8','--surface':'#ede8de','--surface2':'#e0d9cc','--border':'#c8bfae','--accent':'#1a1a1a','--accent2':'#555544','--text':'#1a1a1a','--muted':'#888877','--danger':'#cc2222','--good':'#226622','--radius':'0px'} },
-];
+  let rotation = 0;
+  let flipH = false;
+  let flipV = false;
+  let currentRatio = 'free';
+  let hasImage = false;
 
-// ── STATE ─────────────────────────────────────────────────────────
-let cookiesAccepted = false;
-let currentCube = '3x3';
-let times = {};
-let scrambleHistory = [];
-let scrambleIndex = -1;
-let timerState = 'idle';
-let startTime = 0, elapsed = 0;
-let animFrame = null, holdTimeout = null;
-let activePreset = 'Volt';
+  const dropZone = document.getElementById('drop-zone');
+  const imageFrame = document.getElementById('image-frame');
+  const imageWrapper = document.getElementById('image-wrapper');
+  const previewImg = document.getElementById('preview-img');
+  const rotSlider = document.getElementById('rotation-slider');
+  const rotDisplay = document.getElementById('rot-display');
 
-const MOVES = {
-  '2x2':['R','R\'','R2','U','U\'','U2','F','F\'','F2'],
-  '3x3':['R','R\'','R2','L','L\'','L2','U','U\'','U2','D','D\'','D2','F','F\'','F2','B','B\'','B2'],
-  '4x4':['R','R\'','R2','Rw','Rw\'','Rw2','L','L\'','L2','U','U\'','U2','Uw','Uw\'','Uw2','D','D\'','D2','F','F\'','F2','Fw','Fw\'','Fw2','B','B\'','B2'],
-  '5x5':['R','R\'','R2','Rw','Rw\'','Rw2','L','L\'','L2','Lw','Lw\'','Lw2','U','U\'','U2','Uw','Uw\'','Uw2','D','D\'','D2','F','F\'','F2','Fw','Fw\'','Fw2','B','B\'','B2'],
-  '6x6':['R','R\'','R2','3Rw','3Rw\'','3Rw2','Rw','Rw\'','Rw2','U','U\'','U2','3Uw','3Uw\'','3Uw2','Uw','Uw\'','Uw2','F','F\'','F2','Fw','Fw\'','Fw2'],
-  '7x7':['R','R\'','R2','3Rw','3Rw\'','3Rw2','Rw','Rw\'','Rw2','U','U\'','U2','3Uw','3Uw\'','3Uw2','Uw','Uw\'','Uw2','F','F\'','F2','Fw','Fw\'','Fw2'],
-  'OH': ['R','R\'','R2','L','L\'','L2','U','U\'','U2','D','D\'','D2','F','F\'','F2','B','B\'','B2'],
-  'pyraminx':['R','R\'','L','L\'','U','U\'','B','B\'','r','r\'','l','l\'','u','u\'','b','b\''],
-  'megaminx':['R','R\'','D','D\'','U','U\''],
-  'skewb':['R','R\'','L','L\'','U','U\'','B','B\''],
-};
-const SCRAMBLE_LENGTHS = {'2x2':11,'3x3':20,'4x4':40,'5x5':60,'6x6':80,'7x7':100,'OH':20,'pyraminx':10,'megaminx':70,'skewb':11};
+  // --- File input ---
+  document.getElementById('image-input').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) loadFile(file);
+  });
 
-// ── COOKIES / STORAGE ────────────────────────────────────────────
-function acceptCookies() {
-  cookiesAccepted = true;
-  localStorage.setItem('cubtimer_consent', 'accepted');
-  document.getElementById('cookie-banner').style.display = 'none';
-  document.getElementById('app').style.display = 'flex';
-  init();
-}
-function declineCookies() {
-  cookiesAccepted = false;
-  localStorage.setItem('cubtimer_consent', 'declined');
-  document.getElementById('cookie-banner').style.display = 'none';
-  document.getElementById('app').style.display = 'flex';
-  init();
-}
-function ls_get(key, fallback) {
-  if (!cookiesAccepted) return fallback;
-  try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fallback; } catch { return fallback; }
-}
-function ls_set(key, val) { if (cookiesAccepted) localStorage.setItem(key, JSON.stringify(val)); }
-
-// ── BOOTSTRAP: check saved consent before showing anything ───────
-document.addEventListener('DOMContentLoaded', () => {
-  const consent = localStorage.getItem('cubtimer_consent');
-  if (consent === 'accepted') {
-    cookiesAccepted = true;
-    document.getElementById('cookie-banner').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    init();
-  } else if (consent === 'declined') {
-    cookiesAccepted = false;
-    document.getElementById('cookie-banner').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    init();
-  }
-  // else: no saved consent → banner stays visible, waiting for user choice
-});
-
-// ── INIT ─────────────────────────────────────────────────────────
-function init() {
-  times = ls_get('cubtimer_times', {});
-  const saved = ls_get('cubtimer_theme', null);
-  if (saved) {
-    applyVars(saved.vars);
-    activePreset = saved.name || '';
-    const r = parseInt(saved.vars['--radius']) || 0;
-    document.getElementById('radius-slider').value = r;
-    document.getElementById('radius-val').textContent = r + 'px';
-  }
-  currentCube = document.getElementById('cube-select').value;
-  buildPresets();
-  syncPickers();
-  nextScramble();
-  renderScoreboard();
-}
-
-// ── THEME PANEL ───────────────────────────────────────────────────
-function openScoreboard()  { document.getElementById('scoreboard').classList.add('open'); document.getElementById('scoreboard-overlay').classList.add('open'); }
-function closeScoreboard() { document.getElementById('scoreboard').classList.remove('open'); document.getElementById('scoreboard-overlay').classList.remove('open'); }
-
-function openThemePanel()  { syncPickers(); document.getElementById('theme-panel').classList.add('open'); document.getElementById('theme-overlay').classList.add('open'); }
-function closeThemePanel() { document.getElementById('theme-panel').classList.remove('open'); document.getElementById('theme-overlay').classList.remove('open'); }
-
-function buildPresets() {
-  const grid = document.getElementById('preset-grid');
-  grid.innerHTML = '';
-  PRESETS.forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'preset-card' + (p.name === activePreset ? ' active' : '');
-    card.style.background = p.vars['--surface'];
-    card.style.borderColor = p.name === activePreset ? p.vars['--accent'] : p.vars['--border'];
-    if (p.name === activePreset) card.style.setProperty('--accent', p.vars['--accent']);
-    card.onclick = () => applyPreset(p);
-    card.innerHTML = `
-      <div class="preset-swatches">
-        <div class="swatch" style="background:${p.vars['--accent']}"></div>
-        <div class="swatch" style="background:${p.vars['--accent2']}"></div>
-        <div class="swatch" style="background:${p.vars['--text']}"></div>
-        <div class="swatch" style="background:${p.vars['--bg']}; border:1px solid ${p.vars['--border']}"></div>
-      </div>
-      <div class="preset-name" style="color:${p.vars['--text']}">${p.name}</div>
-    `;
-    if (p.name === activePreset) {
-      const check = document.createElement('span');
-      check.style.cssText = `position:absolute;top:6px;right:8px;font-size:10px;font-family:'DM Mono',monospace;color:${p.vars['--accent']}`;
-      check.textContent = '✓';
-      card.appendChild(check);
+  // --- Drag & drop ---
+  dropZone.addEventListener('click', e => {
+    if (!e.target.closest('button') && !e.target.closest('input')) {
+      document.getElementById('image-input').click();
     }
-    grid.appendChild(card);
   });
-}
 
-function applyPreset(p) {
-  activePreset = p.name;
-  applyVars(p.vars);
-  const r = parseInt(p.vars['--radius']) || 0;
-  document.getElementById('radius-slider').value = r;
-  document.getElementById('radius-val').textContent = r + 'px';
-  syncPickers(); buildPresets();
-}
-
-function applyVars(vars) {
-  for (const [k,v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
-}
-
-function getVar(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
-
-function rgbToHex(rgb) {
-  const m = rgb.match(/\d+/g);
-  if (!m || m.length < 3) return '#000000';
-  return '#' + m.slice(0,3).map(n => parseInt(n).toString(16).padStart(2,'0')).join('');
-}
-
-function toHex(val) {
-  if (!val) return '#000000';
-  val = val.trim();
-  if (val.startsWith('#')) return val.slice(0,7);
-  return rgbToHex(val);
-}
-
-const COLOR_MAP = [
-  ['bg','--bg'], ['surface','--surface'], ['surface2','--surface2'],
-  ['border','--border'], ['accent','--accent'], ['accent2','--accent2'],
-  ['text','--text'], ['muted','--muted']
-];
-
-function syncPickers() {
-  COLOR_MAP.forEach(([id, v]) => {
-    const hex = toHex(getVar(v));
-    document.getElementById('pick-' + id).value = hex;
-    document.getElementById('hex-' + id).value = hex;
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
   });
-  const r = parseInt(getVar('--radius')) || 0;
-  document.getElementById('radius-slider').value = r;
-  document.getElementById('radius-val').textContent = r + 'px';
-}
 
-function onPickerChange(varName, id, value) {
-  document.documentElement.style.setProperty(varName, value);
-  document.getElementById('hex-' + id).value = value;
-  activePreset = ''; buildPresets();
-}
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
 
-function onHexChange(varName, id, pickId, value) {
-  if (/^#[0-9a-fA-F]{6}$/.test(value)) {
-    document.documentElement.style.setProperty(varName, value);
-    document.getElementById(pickId).value = value;
-    activePreset = ''; buildPresets();
-  }
-}
-
-function onRadiusChange(val) {
-  document.documentElement.style.setProperty('--radius', val + 'px');
-  document.getElementById('radius-val').textContent = val + 'px';
-}
-
-function saveTheme() {
-  const vars = {};
-  COLOR_MAP.forEach(([, v]) => { vars[v] = toHex(getVar(v)); });
-  vars['--danger'] = toHex(getVar('--danger'));
-  vars['--good'] = toHex(getVar('--good'));
-  vars['--radius'] = (parseInt(document.getElementById('radius-slider').value) || 0) + 'px';
-  ls_set('cubtimer_theme', { name: activePreset, vars });
-  showNotif('Theme saved ✓'); closeThemePanel();
-}
-
-function resetTheme() {
-  applyPreset(PRESETS[0]);
-  ls_set('cubtimer_theme', null);
-  showNotif('Reset to Volt');
-}
-
-// ── SCRAMBLE ──────────────────────────────────────────────────────
-function generateScramble(cube) {
-  const moves = MOVES[cube] || MOVES['3x3'];
-  const len = SCRAMBLE_LENGTHS[cube] || 20;
-  const res = []; let last = '';
-  for (let i = 0; i < len; i++) {
-    let m; do { m = moves[Math.floor(Math.random() * moves.length)]; } while (m[0] === last[0]);
-    res.push(m); last = m;
-  }
-  return res.join(' ');
-}
-function nextScramble() {
-  scrambleIndex++;
-  if (scrambleIndex >= scrambleHistory.length) scrambleHistory.push(generateScramble(currentCube));
-  document.getElementById('scramble-text').textContent = scrambleHistory[scrambleIndex];
-}
-function prevScramble() {
-  if (scrambleIndex > 0) { scrambleIndex--; document.getElementById('scramble-text').textContent = scrambleHistory[scrambleIndex]; }
-}
-function onCubeChange() {
-  currentCube = document.getElementById('cube-select').value;
-  scrambleHistory = []; scrambleIndex = -1;
-  nextScramble(); renderScoreboard();
-}
-
-// ── TIMER ─────────────────────────────────────────────────────────
-function formatTime(ms) {
-  if (ms < 60000) return (ms / 1000).toFixed(3);
-  return `${Math.floor(ms/60000)}:${((ms%60000)/1000).toFixed(3).padStart(6,'0')}`;
-}
-function setDisplay(text, state) { const el = document.getElementById('timer-display'); el.textContent = text; el.className = 'timer-display ' + (state||''); }
-function setSub(t) { document.getElementById('timer-sub').textContent = t; }
-
-function startTimer() {
-  timerState = 'running'; startTime = performance.now();
-  setDisplay('0.000', 'running'); setSub('');
-  const tick = () => { elapsed = performance.now() - startTime; setDisplay(formatTime(elapsed), 'running'); animFrame = requestAnimationFrame(tick); };
-  animFrame = requestAnimationFrame(tick);
-}
-function stopTimer() {
-  if (animFrame) cancelAnimationFrame(animFrame);
-  elapsed = performance.now() - startTime;
-  timerState = 'stopped';
-  const t = Math.round(elapsed);
-  setDisplay(formatTime(t), 'stopped');
-  if (!times[currentCube]) times[currentCube] = [];
-  times[currentCube].push(t);
-  ls_set('cubtimer_times', times);
-  renderScoreboard(); nextScramble();
-  setSub('saved — press space for next solve');
-  showNotif('Saved: ' + formatTime(t) + 's');
-}
-
-document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  if (e.code !== 'Space' || e.repeat) return;
-  e.preventDefault();
-  if (timerState === 'running') { stopTimer(); return; }
-  if (timerState === 'idle' || timerState === 'stopped') {
-    timerState = 'holding';
-    setDisplay(formatTime(elapsed||0), 'holding'); setSub('hold to ready...');
-    holdTimeout = setTimeout(() => { timerState = 'ready'; setDisplay('0.000','ready'); setSub('release to start'); }, 500);
-  }
-});
-document.addEventListener('keyup', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  if (e.code !== 'Space') return;
-  e.preventDefault();
-  if (timerState === 'holding') { clearTimeout(holdTimeout); timerState = 'idle'; setDisplay(formatTime(elapsed||0),''); setSub(''); }
-  else if (timerState === 'ready') startTimer();
-});
-
-const ta = document.getElementById('timer-area');
-ta.addEventListener('touchstart', e => {
-  e.preventDefault();
-  if (timerState === 'running') { stopTimer(); return; }
-  if (timerState === 'idle' || timerState === 'stopped') {
-    timerState = 'holding'; setDisplay(formatTime(elapsed||0),'holding'); setSub('hold to ready...');
-    holdTimeout = setTimeout(() => { timerState = 'ready'; setDisplay('0.000','ready'); setSub('release to start'); }, 500);
-  }
-}, {passive:false});
-ta.addEventListener('touchend', e => {
-  e.preventDefault();
-  if (timerState === 'holding') { clearTimeout(holdTimeout); timerState = 'idle'; setDisplay(formatTime(elapsed||0),''); setSub(''); }
-  else if (timerState === 'ready') startTimer();
-}, {passive:false});
-
-// ── SCOREBOARD ───────────────────────────────────────────────────
-function renderScoreboard() {
-  const ct = (times[currentCube] || []).slice();
-  const n = ct.length;
-  document.getElementById('stat-count').textContent = n;
-  if (n === 0) {
-    ['stat-best','stat-avg','stat-ao5'].forEach(id => document.getElementById(id).textContent = '—');
-    document.getElementById('times-list').innerHTML = `<div class="empty-state">No solves yet for ${currentCube}.<br>Press space to start!</div>`;
-    return;
-  }
-  const best = Math.min(...ct), worst = Math.max(...ct);
-  document.getElementById('stat-best').textContent = formatTime(best);
-  document.getElementById('stat-avg').textContent = formatTime(Math.round(ct.reduce((a,b)=>a+b,0)/n));
-  if (n >= 5) {
-    const l5 = ct.slice(-5), b = Math.min(...l5), w = Math.max(...l5), f = [...l5];
-    f.splice(f.indexOf(b),1); f.splice(f.indexOf(w),1);
-    document.getElementById('stat-ao5').textContent = formatTime(Math.round(f.reduce((a,b)=>a+b,0)/3));
-  } else document.getElementById('stat-ao5').textContent = '—';
-
-  const list = document.getElementById('times-list');
-  list.innerHTML = '';
-  [...ct].reverse().forEach((t, i) => {
-    const ri = n-1-i;
-    const isBest = t===best && ct.indexOf(best)===ri;
-    const isWorst = t===worst && ct.lastIndexOf(worst)===ri;
-    const el = document.createElement('div');
-    el.className = 'time-entry' + (isBest?' best':isWorst?' worst':'');
-    el.innerHTML = `<span class="time-num">${n-i}</span><span class="time-val">${formatTime(t)}</span><button class="time-delete" onclick="deleteTime(${ri})">✕</button>`;
-    list.appendChild(el);
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) loadFile(file);
   });
-}
 
-function deleteTime(idx) {
-  if (!times[currentCube]) return;
-  times[currentCube].splice(idx,1);
-  ls_set('cubtimer_times', times);
-  renderScoreboard(); showNotif('Time deleted');
-}
-function resetData() {
-  if (!confirm(`Reset all times for ${currentCube}?`)) return;
-  times[currentCube] = [];
-  ls_set('cubtimer_times', times);
-  renderScoreboard(); showNotif(`${currentCube} data cleared`);
-}
+  function loadFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      previewImg.onload = () => {
+        hasImage = true;
+        dropZone.classList.add('has-image');
+        imageFrame.classList.add('visible');
 
-function showNotif(msg) {
-  const el = document.getElementById('notif');
-  el.textContent = msg; el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2200);
-}
+        // Hide placeholder text
+        dropZone.querySelector('.drop-icon').style.display = 'none';
+        dropZone.querySelector('.drop-text').style.display = 'none';
+
+        // Info bar
+        document.getElementById('info-name').textContent = file.name.length > 18
+          ? file.name.substring(0, 15) + '…' : file.name;
+        document.getElementById('info-size').textContent = formatSize(file.size);
+        document.getElementById('info-dims').textContent =
+          `${previewImg.naturalWidth} × ${previewImg.naturalHeight}`;
+
+        applyTransform();
+        applyRatio(currentRatio);
+      };
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // --- Rotation ---
+  rotSlider.addEventListener('input', e => {
+    rotation = parseInt(e.target.value);
+    updateRotDisplay();
+    applyTransform();
+  });
+
+  function setRotation(deg) {
+    rotation = ((deg % 360) + 360) % 360;
+    if (rotation > 180) rotation -= 360;
+    rotSlider.value = rotation;
+    updateRotDisplay();
+    applyTransform();
+  }
+
+  function addRotation(deg) {
+    setRotation(rotation + deg);
+  }
+
+  function updateRotDisplay() {
+    rotDisplay.textContent = rotation;
+    document.getElementById('info-rot').textContent = rotation + '°';
+  }
+
+  // --- Flip ---
+  function toggleFlipH() {
+    flipH = !flipH;
+    document.getElementById('flip-h-btn').style.borderColor = flipH ? 'var(--accent)' : '';
+    document.getElementById('flip-h-btn').style.color = flipH ? 'var(--accent)' : '';
+    applyTransform();
+  }
+
+  function toggleFlipV() {
+    flipV = !flipV;
+    document.getElementById('flip-v-btn').style.borderColor = flipV ? 'var(--accent)' : '';
+    document.getElementById('flip-v-btn').style.color = flipV ? 'var(--accent)' : '';
+    applyTransform();
+  }
+
+  function applyTransform() {
+    const scaleX = flipH ? -1 : 1;
+    const scaleY = flipV ? -1 : 1;
+    imageWrapper.style.transform = `rotate(${rotation}deg) scaleX(${scaleX}) scaleY(${scaleY})`;
+  }
+
+  // --- Aspect Ratio ---
+  const ratioMap = {
+    'free': null,
+    '1:1':  [1, 1],
+    '4:3':  [4, 3],
+    '3:4':  [3, 4],
+    '16:9': [16, 9],
+    '9:16': [9, 16],
+    '3:2':  [3, 2],
+    '2:3':  [2, 3],
+    '21:9': [21, 9],
+    '5:4':  [5, 4],
+  };
+
+  function setRatio(btn, ratio) {
+    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentRatio = ratio;
+    applyRatio(ratio);
+  }
+
+  function applyRatio(ratio) {
+    const dims = ratioMap[ratio];
+    if (!dims) {
+      imageWrapper.style.width = '';
+      imageWrapper.style.height = '';
+      imageWrapper.style.aspectRatio = '';
+    } else {
+      const [w, h] = dims;
+      const maxW = document.querySelector('.canvas-area').clientWidth - 80;
+      const maxH = document.querySelector('.canvas-area').clientHeight - 80;
+      let ww = maxW;
+      let wh = ww * h / w;
+      if (wh > maxH) { wh = maxH; ww = wh * w / h; }
+      imageWrapper.style.width = ww + 'px';
+      imageWrapper.style.height = wh + 'px';
+      imageWrapper.style.aspectRatio = `${w}/${h}`;
+    }
+  }
+
+  // --- Download ---
+  function downloadImage() {
+    if (!hasImage) { alert('Upload an image first!'); return; }
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = previewImg;
+    const radians = rotation * Math.PI / 180;
+
+    // Calculate bounding box
+    const sin = Math.abs(Math.sin(radians));
+    const cos = Math.abs(Math.cos(radians));
+    let sw = img.naturalWidth, sh = img.naturalHeight;
+
+    if (currentRatio !== 'free' && ratioMap[currentRatio]) {
+      const [rw, rh] = ratioMap[currentRatio];
+      if (sw / sh > rw / rh) { sw = Math.round(sh * rw / rh); }
+      else { sh = Math.round(sw * rh / rw); }
+    }
+
+    canvas.width  = Math.round(sw * cos + sh * sin);
+    canvas.height = Math.round(sw * sin + sh * cos);
+
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(radians);
+    if (flipH) ctx.scale(-1, 1);
+    if (flipV) ctx.scale(1, -1);
+    ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+
+    const a = document.createElement('a');
+    a.download = 'transformed-image.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  // --- Reset ---
+  function resetAll() {
+    hasImage = false;
+    rotation = 0; flipH = false; flipV = false; currentRatio = 'free';
+    rotSlider.value = 0;
+    updateRotDisplay();
+    previewImg.src = '';
+    imageFrame.classList.remove('visible');
+    dropZone.classList.remove('has-image');
+    dropZone.querySelector('.drop-icon').style.display = '';
+    dropZone.querySelector('.drop-text').style.display = '';
+    imageWrapper.style.transform = '';
+    imageWrapper.style.width = '';
+    imageWrapper.style.height = '';
+    document.getElementById('info-name').textContent = '—';
+    document.getElementById('info-size').textContent = '—';
+    document.getElementById('info-dims').textContent = '—';
+    document.getElementById('info-rot').textContent = '0°';
+    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-ratio="free"]').classList.add('active');
+    document.getElementById('flip-h-btn').style.borderColor = '';
+    document.getElementById('flip-h-btn').style.color = '';
+    document.getElementById('flip-v-btn').style.borderColor = '';
+    document.getElementById('flip-v-btn').style.color = '';
+    document.getElementById('image-input').value = '';
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  // Re-apply ratio on resize
+  window.addEventListener('resize', () => {
+    if (hasImage) applyRatio(currentRatio);
+  });
 </script>
+
 </body>
 </html>
